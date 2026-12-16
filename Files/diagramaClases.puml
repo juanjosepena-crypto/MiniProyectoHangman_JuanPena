@@ -1,0 +1,143 @@
+@startuml Diagrama_MVC_Ahorcado
+
+' Configuración visual limpia para facilitar la lectura
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' ==========================================
+' PUNTO DE ENTRADA (JavaFX + Maven)
+' ==========================================
+class App {
+    + main(args: String[]): void
+    + start(stage: Stage): void
+}
+
+' ==========================================
+' CAPA MODELO (Lógica del juego y archivos)
+' ==========================================
+package "model" {
+
+    class Partida {
+        - nombreJugador: String
+        - palabraSecreta: String
+        - letrasAdivinadas: char[]
+        - letrasProbadas: List<String>
+        - intentosRestantes: int
+        - erroresCometidos: int
+        - partidaActiva: boolean
+        - resultadoGuardado: boolean
+        --
+        + validarNombre(nombre: String): boolean
+        + iniciarNuevaPartida(nombre: String, palabra: String): void
+        + probarLetra(letra: char): String
+        + estaGanada(): boolean
+        + estaPerdida(): boolean
+        + obtenerPalabraOculta(): char[]
+        + obtenerIntentosRestantes(): int
+        + obtenerErrores(): int
+        + obtenerPalabraSecreta(): String
+        + obtenerNombreJugador(): String
+        + esPartidaActiva(): boolean
+        + marcarResultadoGuardado(): void
+        + yaSeGuardoResultado(): boolean
+    }
+
+    class GestorArchivos {
+        - rutaPalabras: String
+        - rutaHistorial: String
+        --
+        + cargarPalabraAleatoria(): String
+        + guardarRegistro(linea: String): void
+        + leerHistorial(): List<String>
+    }
+}
+
+' ==========================================
+' CAPA VISTA (Interfaz gráfica JavaFX)
+' ==========================================
+package "HangmanVista" {
+
+    class VistaAhorcado {
+        - campoNombre: TextField
+        - botonNuevaPartida: Button
+        - botonVerHistorial: Button
+        - contenedorCasillas: HBox
+        - casillasLetras: List<Label>
+        - etiquetaIntentos: Label
+        - etiquetaMensaje: Label
+        --
+        + crearCasillas(cantidadLetras: int): void
+        + actualizarCasillas(letras: char[]): void
+        + mostrarIntentos(restantes: int): void
+        + mostrarMensaje(texto: String): void
+        + mostrarVentanaHistorial(registros: List<String>): void
+        + obtenerNombreEscrito(): String
+    }
+}
+
+' ==========================================
+' CAPA CONTROLADOR (Puente entre Vista y Modelo)
+' ==========================================
+package "HangmanController" {
+
+    class ControladorAhorcado {
+        - partida: Partida
+        - gestorArchivos: GestorArchivos
+        - vista: VistaAhorcado
+        --
+        + configurarEventos(escena: Scene): void
+        + alPulsarNuevaPartida(): void
+        + alPresionarTecla(evento: KeyEvent): void
+        + alPulsarVerHistorial(): void
+        - finalizarPartida(): void
+    }
+}
+
+' ==========================================
+' NOTAS EXPLICATIVAS PARA MÉTODOS CLAVE
+' ==========================================
+note right of Partida::probarLetra
+  **Método complejo (Lógica central):**
+  Verifica si el juego sigue activo, si la letra
+  ya fue probada o si es válida. Si acierta,
+  revela todas sus posiciones en letrasAdivinadas.
+  Si falla por primera vez, resta 1 intento.
+  Devuelve un mensaje para mostrar en pantalla.
+end note
+
+note right of GestorArchivos::guardarRegistro
+  **Método complejo (Archivos):**
+  Abre historial.txt en modo "agregar al final"
+  (append = true) para conservar partidas previas.
+  Usa manejo de errores (try-catch) para que,
+  si falla el guardado, el programa no se cierre.
+end note
+
+'note left of VistaAhorcado::crearCasillas
+  '**Método complejo (JavaFX dinámico):**
+  'Limpia el HBox y crea un Label nuevo por cada
+  'letra de la palabra secreta. Es necesario porque
+  'cada palabra tiene una longitud distinta.
+'end note
+
+' note bottom of ControladorAhorcado::alPresionarTecla
+  '**Método complejo (Eventos de teclado):**
+  'Escucha el teclado directamente desde la Scene
+  'sin usar un campo de texto. Ignora teclas si
+  'la partida ya terminó o si no son letras.
+'end note
+
+' ==========================================
+' RELACIONES (Respetando arquitectura MVC)
+' ==========================================
+App ..> VistaAhorcado : crea
+App ..> Partida : crea
+App ..> GestorArchivos : crea
+App ..> ControladorAhorcado : inicia y conecta
+
+ControladorAhorcado --> Partida : actualiza estado
+ControladorAhorcado --> GestorArchivos : lee / guarda archivos
+ControladorAhorcado --> VistaAhorcado : actualiza pantalla
+
+@enduml

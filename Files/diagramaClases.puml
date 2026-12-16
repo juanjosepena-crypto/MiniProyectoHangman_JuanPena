@@ -66,6 +66,7 @@ package "HangmanVista" {
         - casillasLetras: List<Label>
         - etiquetaIntentos: Label
         - etiquetaMensaje: Label
+        - etiquetaEstado: Label
         --
         + crearCasillas(cantidadLetras: int): void
         + actualizarCasillas(letras: char[]): void

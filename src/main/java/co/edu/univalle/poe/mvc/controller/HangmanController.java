@@ -112,7 +112,7 @@ public class HangmanController {
     }
     @FXML
     private void alPresionarTecla(KeyEvent evento) {
-        if (partida == null) {
+        if (partida == null || partida.estaTerminada()) {
             return;
         } //Para qué retornaría si no está en partida?
 
@@ -149,6 +149,33 @@ public class HangmanController {
             etiquetaMensaje.setText("La letra " + letraMayuscula + " aparece " + veces + " vez/veces.");
         } else {
             etiquetaMensaje.setText("La letra " + letraMayuscula + " no está en la palabra.");
+        }
+
+        // 4. ¿Esta jugada terminó la partida?
+        if (partida.estaTerminada()) {
+            finalizarPartida();
+        }
+    }
+
+    private void finalizarPartida() { //Autoexplicado
+        String resultado;
+        if (partida.estaGanada()) {
+            resultado = "Victoria";
+        } else {
+            resultado = "Derrota";
+        }
+        String palabra = partida.obtenerPalabraSecreta();
+        for (int i = 0; i < palabra.length(); i++) {
+            casillasLetras.get(i).setText(String.valueOf(palabra.charAt(i)).toUpperCase());
+        }
+        etiquetaEstado.setText(resultado);
+        String mensaje = "La palabra secreta era: " + palabra.toUpperCase();
+
+        etiquetaMensaje.setText(mensaje); //Ahora, al manejar archivos, debemos manejar excepciones con try-catch
+        try {
+            gestorArchivos.guardarRegistro(partida.obtenerNombreJugador(), palabra, resultado, partida.obtenerErrores());
+        } catch (IOException e) {
+            etiquetaMensaje.setText(mensaje + " | Error al guardar el historial: " + e.getMessage());
         }
     }
 

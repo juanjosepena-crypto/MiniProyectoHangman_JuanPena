@@ -70,4 +70,21 @@ public class Partida {
         }
         return veces;
     }
+
+    public boolean estaGanada() { //Agregando estados de partida
+        for (int i = 0; i < letrasAdivinadas.length; i++) {
+            if (letrasAdivinadas[i] == '_') {
+            return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean estaPerdida() {
+        return erroresCometidos >= MAX_ERRORES;
+    }
+
+    public boolean estaTerminada() {
+        return estaGanada() || estaPerdida();
+    }
 }

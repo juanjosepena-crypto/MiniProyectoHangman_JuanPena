@@ -1,9 +1,6 @@
 package co.edu.univalle.poe.mvc.model;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -36,5 +33,14 @@ public class GestorArchivos {
         Random azar = new Random();
         int posicion = azar.nextInt(palabras.size()); // azar.nextInt(palabras.size()) permite elegir entero entre 0 y el size de palabras -1.
         return palabras.get(posicion);
+    }
+
+    private String rutaHistorial = "historial.txt"; // Como había mencionado antes, hacemos uso de las comas para separar las características de las partidas registradas
+    public void guardarRegistro(String nombre, String palabra, String resultado, int errores) throws
+            IOException {
+        try (FileWriter escritor = new FileWriter(rutaHistorial, true)) {
+            String linea = nombre + "," + palabra + "," + resultado + "," + errores;
+            escritor.write(linea + System.lineSeparator());
+        }
     }
 }

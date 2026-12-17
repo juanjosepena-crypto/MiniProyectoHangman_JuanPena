@@ -25,15 +25,31 @@ public class HangmanController {
     @FXML
     private Button botonNuevaPartida;
 
-    @FXML
-    public void initialize() {
-        etiquetaMensaje.setText("Controlador conectado"); // prueba: se borra en el paso 2
-    }
+//    @FXML
+//    public void initialize() { //Testeando funcionalidad en Vista
+//        etiquetaMensaje.setText("Controlador conectado"); // prueba: se borra en el paso 2
+//    }
+
     @FXML
     private void alPulsarNuevaPartida() {
-        etiquetaMensaje.setText("Pulsaste Nueva Partida");
+        // 1. Capturando el nombre
+        String nombre = campoNombre.getText().trim();
+
+        // 2. Insto al jugador a poner su nombre adecuadamente
+        if (nombre.isEmpty()) {
+            etiquetaMensaje.setText("Escribe el nombre del jugador.");
+            return;
+        }
+        if (nombre.contains(",")) { //Importante ya que haremos Parsing con comas
+            etiquetaMensaje.setText("El nombre no puede tener comas.");
+            return;
+        }
+
+        // 3. Nombre válido (en el paso 3 aquí crearemos la partida)
+        etiquetaMensaje.setText("Nombre validado: " + nombre);
         panelRaiz.requestFocus();
     }
+
     @FXML
     private void alPulsarVerHistorial() {
         etiquetaMensaje.setText("Pulsaste Ver Historial");

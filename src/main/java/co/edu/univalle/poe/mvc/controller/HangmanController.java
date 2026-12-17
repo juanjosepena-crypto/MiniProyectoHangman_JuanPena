@@ -1,4 +1,5 @@
 package co.edu.univalle.poe.mvc.controller;
+import co.edu.univalle.poe.mvc.model.GestorArchivos;
 import co.edu.univalle.poe.mvc.model.Partida;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -9,11 +10,13 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
 
+import java.io.IOException;
 import java.util.ArrayList;
 
 public class HangmanController {
 
     private Partida partida; // null = no hay partida
+    private GestorArchivos gestorArchivos = new GestorArchivos();
     private ArrayList<Label> casillasLetras = new ArrayList<>();
 
     @FXML
@@ -53,11 +56,23 @@ public class HangmanController {
             return;
         }
 
-        // 3. Enviando al modelo palabra fija (por ahora)
-        String palabra = "palabra";
+        // 3. Enviando al modelo palabra de palabras.txt
+        String palabra;
+        try {
+            palabra = gestorArchivos.cargarPalabraAleatoria();
+        } catch (IOException e) { //Exception handler
+            partida = null;
+            contenedorCasillas.getChildren().clear();
+            etiquetaIntentos.setText("-");
+            etiquetaEstado.setText("No se pudo iniciar la partida");
+            etiquetaMensaje.setText(e.getMessage());
+            return; //Nada, en caso de haber excepción
+        }
+
+        // 4. Enviar al modelo
         partida = new Partida(nombre, palabra);
 
-        // 4. Actualizar la vista
+        // 5. Actualizar la vista
         crearCasillas(palabra.length());
         actualizarCasillas();
         etiquetaIntentos.setText(partida.obtenerIntentosRestantes() + " de " + partida.obtenerMaximoErrores());
@@ -84,11 +99,12 @@ public class HangmanController {
         for (int i = 0; i < letras.length; i++) {
             if (letras[i] == '_') {
             casillasLetras.get(i).setText("");
-        } else {
-            casillasLetras.get(i).setText(String.valueOf(letras[i]).toUpperCase());
+            }
+            else {
+                casillasLetras.get(i).setText(String.valueOf(letras[i]).toUpperCase());
+            }
         }
     }
-}
 
     @FXML
     private void alPulsarVerHistorial() {
@@ -96,6 +112,29 @@ public class HangmanController {
     }
     @FXML
     private void alPresionarTecla(KeyEvent evento) {
-        etiquetaMensaje.setText("Tecleaste: " + evento.getCharacter());
+        if (partida == null) {
+            return;
+        } //Para qué retornaría si no está en partida?
+
+        if (campoNombre.isFocused()) {
+            return;
+        }// Evita que al poner el nombre se registre tambien como tecla presionada
+
+        // 1. Capturar
+        String texto = evento.getCharacter().toLowerCase();
+        char letra = texto.charAt(0);
+
+        // 2. Enviar al modelo
+        int veces = partida.probarLetra(letra);
+
+        // 3. Actualizar la vista
+        actualizarCasillas();
+
+        String letraMayuscula = String.valueOf(letra).toUpperCase();
+        if (veces > 0) {
+            etiquetaMensaje.setText("La letra " + letraMayuscula + " aparece " + veces + " vez/veces.");
+        } else {
+            etiquetaMensaje.setText("La letra " + letraMayuscula + " no está en la palabra.");
+        }
     }
 }

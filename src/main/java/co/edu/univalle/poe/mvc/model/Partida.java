@@ -48,4 +48,15 @@ public class Partida {
     public String obtenerNombreJugador() {
         return nombreJugador;
     }
+
+    public int probarLetra(char letra) {
+        int veces = 0;
+        for (int i = 0; i < palabraSecreta.length(); i++) {
+            if (palabraSecreta.charAt(i) == letra) { // chartAt(i), con i recorriendo la posición de los caracteres de palabraSecreta va verificando uno a uno las letras, dejando constancia, coincidan o no
+                letrasAdivinadas[i] = letra;
+                veces++;
+            }
+        }
+        return veces;
+    }
 }

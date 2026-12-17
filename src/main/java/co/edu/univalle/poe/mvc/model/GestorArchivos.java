@@ -1,0 +1,40 @@
+package co.edu.univalle.poe.mvc.model;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Random;
+
+public class GestorArchivos {
+
+    private String rutaPalabras = "palabras.txt";
+
+    public String cargarPalabraAleatoria() throws IOException {
+        File archivo = new File(rutaPalabras);
+
+        if (!archivo.exists()) {
+            throw new IOException("No se encontró el archivo palabras.txt");
+        }
+
+        ArrayList<String> palabras = new ArrayList<>();
+        try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                linea = linea.trim();
+                if (!linea.isEmpty()) {
+                    palabras.add(linea.toLowerCase());
+                }
+            }
+        }
+
+        if (palabras.isEmpty()) {
+            throw new IOException("El archivo palabras.txt está vacío");
+        }
+
+        Random azar = new Random();
+        int posicion = azar.nextInt(palabras.size()); // azar.nextInt(palabras.size()) permite elegir entero entre 0 y el size de palabras -1.
+        return palabras.get(posicion);
+    }
+}

@@ -6,27 +6,46 @@ public class Partida {
     private String nombreJugador;
     private String palabraSecreta;
 
-    private char[] letrasAdivinadas = new char[6];
-
+    private char[] letrasAdivinadas;
     private List<String> letrasProbadas;
 
-    private int intentosRestantes = 6;
-    private int erroresCometidos = 0;
+    private final int MAX_ERRORES = 6;
+    private int erroresCometidos;
 
     private boolean partidaActiva;
     private boolean resultadoGuardado;
 
-    boolean validarNombre(String nombre) {
-        if  (nombre.length() < 3) {
-            return false;
+    public Partida(String nombreJugador, String palabraSecreta) {
+        this.nombreJugador = nombreJugador;
+        this.palabraSecreta = palabraSecreta;
+        this.erroresCometidos = 0;
+        this.letrasAdivinadas = new char[palabraSecreta.length()];
+        for (int i = 0; i < letrasAdivinadas.length; i++) {
+            letrasAdivinadas[i] ='_';
         }
-            
-        return true;
     }
 
-    void iniciarNuevaPartida(String nombre, String palabra){
-        this.nombreJugador = nombre;
-        this.palabraSecreta = palabra;
+    public char[] obtenerPalabraOculta() {
+        return letrasAdivinadas;
     }
 
+    public int obtenerMaximoErrores() {
+        return MAX_ERRORES;
+    }
+
+    public int obtenerIntentosRestantes() {
+        return MAX_ERRORES - erroresCometidos;
+    }
+
+    public int obtenerErrores() {
+        return erroresCometidos;
+    }
+
+    public String obtenerPalabraSecreta() {
+        return palabraSecreta;
+    }
+
+    public String obtenerNombreJugador() {
+        return nombreJugador;
+    }
 }

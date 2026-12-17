@@ -1,4 +1,5 @@
 package co.edu.univalle.poe.mvc.controller;
+import co.edu.univalle.poe.mvc.model.Partida;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -6,8 +7,15 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
+import javafx.geometry.Pos;
+
+import java.util.ArrayList;
 
 public class HangmanController {
+
+    private Partida partida; // null = no hay partida
+    private ArrayList<Label> casillasLetras = new ArrayList<>();
+
     @FXML
     private AnchorPane panelRaiz;
     @FXML
@@ -45,10 +53,42 @@ public class HangmanController {
             return;
         }
 
-        // 3. Nombre válido (en el paso 3 aquí crearemos la partida)
-        etiquetaMensaje.setText("Nombre validado: " + nombre);
+        // 3. Enviando al modelo palabra fija (por ahora)
+        String palabra = "palabra";
+        partida = new Partida(nombre, palabra);
+
+        // 4. Actualizar la vista
+        crearCasillas(palabra.length());
+        actualizarCasillas();
+        etiquetaIntentos.setText(partida.obtenerIntentosRestantes() + " de " + partida.obtenerMaximoErrores());
+        etiquetaEstado.setText("Pulsa una letra del teclado");
+        etiquetaMensaje.setText("");
         panelRaiz.requestFocus();
     }
+
+    private void crearCasillas(int cantidad) { //Usa alPulsarNuevaPartida, con estilo
+        contenedorCasillas.getChildren().clear();
+        casillasLetras.clear();
+        for (int i = 0; i < cantidad; i++) {
+            Label casilla = new Label("");
+            casilla.setMinSize(35, 35);
+            casilla.setAlignment(Pos.CENTER);
+            casilla.setStyle("-fx-border-color: gray; -fx-background-color: white;"+"-fx-font-size: 16px; -fx-font-weight: bold;");
+            casillasLetras.add(casilla);
+            contenedorCasillas.getChildren().add(casilla);
+        }
+    }
+
+    private void actualizarCasillas() {
+        char[] letras = partida.obtenerPalabraOculta();
+        for (int i = 0; i < letras.length; i++) {
+            if (letras[i] == '_') {
+            casillasLetras.get(i).setText("");
+        } else {
+            casillasLetras.get(i).setText(String.valueOf(letras[i]).toUpperCase());
+        }
+    }
+}
 
     @FXML
     private void alPulsarVerHistorial() {

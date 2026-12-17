@@ -120,21 +120,39 @@ public class HangmanController {
             return;
         }// Evita que al poner el nombre se registre tambien como tecla presionada
 
-        // 1. Capturar
+        // 1.1 . Capturar
         String texto = evento.getCharacter().toLowerCase();
+
+        // 1.2 ¿Es una letra?
+        if (texto.length() != 1 || !esLetraValida(texto.charAt(0))) {
+            etiquetaMensaje.setText("Dato inválido: escribe una letra de la A a la Z. No pierdes intentos.");
+            return;
+        }
+
         char letra = texto.charAt(0);
+        String letraMayuscula = String.valueOf(letra).toUpperCase();
+
+        // 3. ¿Ya se probó?
+        if (partida.yaSeProbo(letra)) {
+            etiquetaMensaje.setText("Ya probaste la letra " + letraMayuscula + ". No pierdes intentos.");
+            return;
+        }
 
         // 2. Enviar al modelo
         int veces = partida.probarLetra(letra);
 
         // 3. Actualizar la vista
         actualizarCasillas();
+        etiquetaIntentos.setText(partida.obtenerIntentosRestantes() + " de " + partida.obtenerMaximoErrores());
 
-        String letraMayuscula = String.valueOf(letra).toUpperCase();
         if (veces > 0) {
             etiquetaMensaje.setText("La letra " + letraMayuscula + " aparece " + veces + " vez/veces.");
         } else {
             etiquetaMensaje.setText("La letra " + letraMayuscula + " no está en la palabra.");
         }
+    }
+
+    private boolean esLetraValida(char c) { //Limita las letras que pueden entrar desde a hasta la z, incluyendo ñ
+        return (c >= 'a' && c <= 'z') || c == 'ñ';
     }
 }

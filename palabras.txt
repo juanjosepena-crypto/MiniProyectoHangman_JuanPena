@@ -1,1 +1,5 @@
+palabra
+computador
+teclado
+universidad
 banana

@@ -7,6 +7,7 @@ import java.util.Random;
 public class GestorArchivos {
 
     private String rutaPalabras = "palabras.txt";
+    private String rutaHistorial = "historial.txt";
 
     public String cargarPalabraAleatoria() throws IOException {
         File archivo = new File(rutaPalabras);
@@ -35,12 +36,28 @@ public class GestorArchivos {
         return palabras.get(posicion);
     }
 
-    private String rutaHistorial = "historial.txt"; // Como había mencionado antes, hacemos uso de las comas para separar las características de las partidas registradas
-    public void guardarRegistro(String nombre, String palabra, String resultado, int errores) throws
+    public void guardarRegistro(String nombre, String palabra, String resultado, int errores) throws // Como había mencionado antes, hacemos uso de las comas para separar las características de las partidas registradas
             IOException {
         try (FileWriter escritor = new FileWriter(rutaHistorial, true)) {
             String linea = nombre + "," + palabra + "," + resultado + "," + errores;
             escritor.write(linea + System.lineSeparator());
         }
+    }
+
+    public ArrayList<String> leerHistorial() throws IOException {
+        ArrayList<String> registros = new ArrayList<>();
+        try (BufferedReader lector = new BufferedReader(new FileReader(rutaHistorial))) {
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                if (!linea.trim().isEmpty()) {
+                    registros.add(linea);
+                }
+            }
+        }
+        return registros;
+    }
+
+    public boolean existeHistorial() {
+        return new File(rutaHistorial).exists();
     }
 }

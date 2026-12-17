@@ -1,7 +1,6 @@
 package co.edu.univalle.poe.mvc.model;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class Partida {
     private String nombreJugador;

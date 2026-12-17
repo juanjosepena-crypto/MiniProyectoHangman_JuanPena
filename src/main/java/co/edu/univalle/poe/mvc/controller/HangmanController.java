@@ -2,6 +2,7 @@ package co.edu.univalle.poe.mvc.controller;
 import co.edu.univalle.poe.mvc.model.GestorArchivos;
 import co.edu.univalle.poe.mvc.model.Partida;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -107,10 +108,6 @@ public class HangmanController {
     }
 
     @FXML
-    private void alPulsarVerHistorial() {
-        etiquetaMensaje.setText("Pulsaste Ver Historial");
-    }
-    @FXML
     private void alPresionarTecla(KeyEvent evento) {
         if (partida == null || partida.estaTerminada()) {
             return;
@@ -181,5 +178,34 @@ public class HangmanController {
 
     private boolean esLetraValida(char c) { //Limita las letras que pueden entrar desde a hasta la z, incluyendo ñ
         return (c >= 'a' && c <= 'z') || c == 'ñ';
+    }
+
+    @FXML
+    private void alPulsarVerHistorial() {
+        String texto;
+        if (!gestorArchivos.existeHistorial()) {
+            texto = "No hay partidas guardadas.";
+        } else {
+            try {
+                ArrayList<String> registros = gestorArchivos.leerHistorial();
+                if (registros.isEmpty()) {
+                    texto = "No hay partidas guardadas.";
+                } else {
+                    texto = "Nombre, Palabra, Resultado, Errores\n\n";
+                    for (String registro : registros) {
+                        texto = texto + registro + "\n";
+                    }
+                }
+            } catch (IOException e) {
+                texto = "No se pudo leer el historial: " + e.getMessage();
+            }
+        }
+
+        Alert ventana = new Alert(Alert.AlertType.INFORMATION);
+        ventana.setTitle("Historial");
+        ventana.setHeaderText("Partidas jugadas");
+        ventana.setContentText(texto);
+        ventana.showAndWait();
+        panelRaiz.requestFocus();
     }
 }
